@@ -1,6 +1,8 @@
 using HomeWorkInfrastraction.Models;
 using HomeWorkInfrastraction.BaseDb;
+using HomeWorkInfrastraction.ContractRepository;
 using HomeWorkInfrastraction.Filters;
+using HomeWorkInfrastraction.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -15,7 +17,7 @@ builder.Services.AddControllers(options =>
     options.Filters.Add<KeyFilter>();
     options.Filters.Add<GlobalExceptionFilter>();
 });
-
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

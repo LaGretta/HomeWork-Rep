@@ -1,4 +1,5 @@
 ﻿using HomeWorkInfrastraction.BaseDb;
+using HomeWorkInfrastraction.ContractRepository;
 using HomeWorkInfrastraction.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,35 +7,46 @@ using Microsoft.EntityFrameworkCore;
 namespace HomeWorkInfrastraction.Controllers;
 
 [ApiController]
-[Route("api/v1/products")]
+[Route("products")]
 public class ProductsController : ControllerBase
 {
-    private readonly AppDbContext _context;
-    public ProductsController(AppDbContext context)
+    private readonly IProductRepository _repository;
+
+    public ProductsController(IProductRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllProducts()
+    public async Task<IActionResult> GetAll()
     {
-        var all = await _context.Products.ToListAsync();
-        return Ok(all);
+        return Ok(await _repository.GetAll());
     }
-
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var byid = await _context.Products.FirstOrDefaultAsync(i => i.Id == id);
-        if (byid == null) return NotFound();
-        return Ok(byid);
+        return Ok(await _repository.GetById(id));
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddProducts(Product product)
+    public async Task<IActionResult> Create(Product product)
     {
-        var add = _context.Add(product);
-        await _context.SaveChangesAsync();
+        var add = _repository.Add(product);
         return Ok(add);
     }
+
+    [HttpPut]
+    public async Task<IActionResult> Update(Product product)
+    {
+        var update = _repository.Update(product);
+        return Ok(update);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var delete = _repository.Delete(id);
+        return Ok(delete);
+    }
+
 }
